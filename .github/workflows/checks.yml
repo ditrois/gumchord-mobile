@@ -11,16 +11,18 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
-    runs-on: ubuntu-slim
+    runs-on: ${{ github.repository == 'ditrois/gumchord-mobile' && github.event.repository.private == true && (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (github.event.pull_request.author_association == 'OWNER' || github.event.pull_request.author_association == 'MEMBER' || github.event.pull_request.author_association == 'COLLABORATOR') || github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')) && 'ditrois-ci-ovh' || 'ubuntu-slim' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Test isolated CI routing guards
+        run: node --test .github/scripts/ovh-ci-routing.test.mjs
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version-file: .nvmrc
-          cache: npm
+          cache: ${{ runner.environment != 'self-hosted' && 'npm' || '' }}
       - run: npm ci
       - run: npm run check
       - run: npx expo-doctor
