@@ -1,0 +1,11 @@
+{
+  "repository": "ditrois/gumchord-mobile",
+  "branch": "main",
+  "jobs": [
+    {
+      "path": ".github/workflows/checks.yml",
+      "job": "check",
+      "runner": "ditrois-ci-ovh"
+    }
+  ]
+}
