@@ -12,57 +12,28 @@ export function SongCatalogue({
   header?: React.ReactNode;
 }) {
   const [search, setSearch] = useState("");
-  const [genre, setGenre] = useState("");
   const q = useDebounce(search);
-  const filter = { q, genre, artist };
+  const filter = { q, artist };
   return (
     <View style={s.screen}>
       <SongResults
         filters={filter}
+        onClearSearch={() => setSearch("")}
         header={
           <>
             {header ?? (
               <>
                 <Text style={s.eyebrow}>GUMCHORD / TEMAN LATIHAN</Text>
                 <Text style={s.heading}>
-                  Cari lagunya.{"\n"}Mainkan ceritamu.
+                  Cari lagunya.{"\n"}Mainkan ceritanya.
                 </Text>
                 <Text style={[s.description, { marginTop: 12 }]}>
-                  Chord Bali dan lagu pilihan, menemani setiap petikan.
+                  Chord yang mudah ditemukan, nyaman dibaca, dan siap menemani
+                  sesi gitarmu.
                 </Text>
               </>
             )}
             <Search value={search} onChangeText={setSearch} />
-            <View
-              style={{
-                flexDirection: "row",
-                flexWrap: "wrap",
-                gap: 8,
-                marginTop: 16,
-              }}
-            >
-              {["", "Pop", "Akustik", "Folk"].map((g) => (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: genre === g }}
-                  key={g}
-                  onPress={() => setGenre(g)}
-                  style={[
-                    s.chip,
-                    genre === g && {
-                      backgroundColor: palette.green,
-                      borderColor: palette.green,
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[s.chipText, genre === g && { color: palette.card }]}
-                  >
-                    {g || "Semua"}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
           </>
         }
       />
@@ -72,9 +43,11 @@ export function SongCatalogue({
 function SongResults({
   filters,
   header,
+  onClearSearch,
 }: {
   filters: Filters;
   header: React.ReactNode;
+  onClearSearch: () => void;
 }) {
   const list = useCatalogue(
     (page, signal) => songs({ ...filters, page }, signal),
@@ -110,7 +83,9 @@ function SongResults({
         ) : (
           <Empty
             title="Belum ketemu lagunya"
-            detail="Coba judul lain, nama artis, atau hapus filter."
+            detail="Coba judul lagu atau nama artis lain."
+            action={filters.q ? "Lihat semua chord" : undefined}
+            onPress={onClearSearch}
           />
         )
       }

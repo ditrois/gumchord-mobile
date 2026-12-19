@@ -14,6 +14,7 @@ export function useCatalogue<T extends { slug: string }>(
 ) {
   const loadPage = useEffectEvent(load);
   const [cursor, setCursor] = useState({ key, page: 1 });
+  if (cursor.key !== key) setCursor({ key, page: 1 });
   const page = cursor.key === key ? cursor.page : 1;
   const [attempt, setAttempt] = useState(0);
   const requestKey = JSON.stringify([key, page, attempt]);

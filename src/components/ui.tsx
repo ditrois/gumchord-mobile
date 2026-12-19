@@ -29,17 +29,20 @@ export const mono = Platform.select({
 });
 export function Button({
   title,
+  accessibilityLabel,
   onPress,
   secondary = false,
   disabled = false,
 }: {
   title: string;
+  accessibilityLabel?: string;
   onPress: () => void;
   secondary?: boolean;
   disabled?: boolean;
 }) {
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

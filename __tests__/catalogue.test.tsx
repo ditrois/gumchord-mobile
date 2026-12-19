@@ -63,3 +63,25 @@ test("a new failed filter must not show the previous filter catalogue", async ()
   );
   expect(hook.result.current.data).toHaveLength(0);
 });
+test("returning to a previous search starts at page one", async () => {
+  const second = { ...fixture, id: 2, slug: "second-page" };
+  const load = jest
+    .fn()
+    .mockResolvedValueOnce(page([fixture], 1, true))
+    .mockResolvedValueOnce(page([second], 2))
+    .mockResolvedValueOnce(page([], 1))
+    .mockResolvedValueOnce(page([fixture], 1));
+  const hook = await renderHook(
+    ({ q }: { q: string }) => useCatalogue<SongDetail>(load, q),
+    { initialProps: { q: "first" } },
+  );
+  await waitFor(() => expect(hook.result.current.loading).toBe(false));
+  await act(() => hook.result.current.next());
+  await waitFor(() => expect(hook.result.current.data).toHaveLength(2));
+  await hook.rerender({ q: "another" });
+  await waitFor(() => expect(hook.result.current.loading).toBe(false));
+  await hook.rerender({ q: "first" });
+  await waitFor(() => expect(hook.result.current.loading).toBe(false));
+  expect(load.mock.calls.map((x) => x[0])).toEqual([1, 2, 1, 1]);
+  expect(hook.result.current.data).toEqual([fixture]);
+});
