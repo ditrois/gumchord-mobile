@@ -26,15 +26,13 @@ jest.mock("../src/lib/saved", () => ({ useSaved: jest.fn() }));
 const remove = jest.fn().mockResolvedValue(undefined);
 const toggle = jest.fn().mockResolvedValue(undefined);
 beforeEach(() => {
-  jest
-    .mocked(useSaved)
-    .mockReturnValue({
-      items: [fixture],
-      ready: true,
-      error: "",
-      toggle,
-      remove,
-    });
+  jest.mocked(useSaved).mockReturnValue({
+    items: [fixture],
+    ready: true,
+    error: "",
+    toggle,
+    remove,
+  });
 });
 test("offline failures keep an explicitly labelled saved copy", async () => {
   jest.mocked(song).mockRejectedValue(new APIError("Disconnected"));
@@ -82,4 +80,48 @@ test("save errors are shown without a false success and backgrounding stops auto
   });
   expect(screen.getByText("▶ Autoscroll")).toBeTruthy();
   alert.mockRestore();
+});
+test("transpose uses chart shapes, accepts a full octave and resets", async () => {
+  jest.mocked(song).mockResolvedValue({ ...fixture, genre: "" });
+  await render(<Reader />);
+  expect(
+    await screen.findByText(`Kunci bagan awal ${fixture.musical_key}`, {
+      exact: false,
+    }),
+  ).toBeTruthy();
+  expect(screen.queryByText(/^ \/ /)).toBeNull();
+  const increase = screen.getByRole("button", {
+    name: "Naikkan bentuk akor satu semiton",
+  });
+  await fireEvent.press(increase);
+  expect(
+    screen.queryByLabelText(`Bentuk akor ${fixture.musical_key}`),
+  ).toBeNull();
+  for (let step = 1; step < 12; step++) await fireEvent.press(increase);
+  expect(
+    screen.getByLabelText(`Bentuk akor ${fixture.musical_key}`),
+  ).toBeTruthy();
+  await fireEvent.press(increase);
+  await fireEvent.press(screen.getByText("Reset bagan"));
+  expect(
+    screen.getByLabelText(`Bentuk akor ${fixture.musical_key}`),
+  ).toBeTruthy();
+});
+test("reader defaults to the web 0.2 speed and exposes labelled adjustments", async () => {
+  jest.mocked(song).mockResolvedValue(fixture);
+  await render(<Reader />);
+  await screen.findByText("Original Practice");
+  expect(screen.getByLabelText("Kecepatan autoscroll 0.2")).toBeTruthy();
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Tambah kecepatan autoscroll" }),
+  );
+  expect(screen.getByLabelText("Kecepatan autoscroll 0.25")).toBeTruthy();
+  for (let i = 0; i < 8; i++)
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Kurangi kecepatan autoscroll" }),
+    );
+  expect(screen.getByLabelText("Kecepatan autoscroll 0.05")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Kurangi kecepatan autoscroll" }),
+  ).toBeDisabled();
 });

@@ -60,6 +60,21 @@ export default function Layout() {
           ),
         }}
       />
+      <Tabs.Screen
+        name="about"
+        options={{
+          title: "Info",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              accessible={false}
+              importantForAccessibility="no"
+              name="information-circle-outline"
+              color={typeof color === "string" ? color : palette.green}
+              size={size}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }
